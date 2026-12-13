@@ -1,0 +1,130 @@
+Project termite {
+  database_type: 'PostgreSQL'
+}
+
+// Library tables (schema "termite"), created by t.Migrate()
+
+Enum termite.record_status {
+  in_progress
+  completed
+  failed
+  unknown
+}
+
+Enum termite.event_type {
+  claimed
+  taken_over
+  duplicate
+  mismatch
+  completed
+  failed
+  marked_unknown
+  resolved
+}
+
+Table termite.schema_migrations {
+  version int [pk]
+  applied_at timestamptz [not null, default: `now()`]
+}
+
+Table termite.idempotency_records {
+  id bigserial [pk]
+  scope varchar(100) [not null, default: 'default']
+  idempotency_key varchar(255) [not null]
+  fingerprint bytea [not null]
+  status termite.record_status [not null, default: 'in_progress']
+  lease_token uuid [not null]
+  lease_expires_at timestamptz [not null]
+  on_lease_expiry varchar(5) [not null, default: 'hold', note: 'hold or retry']
+  retention_seconds int [not null, default: 86400]
+  response_code int
+  response_body bytea [note: 'Max 16 KB']
+  expires_at timestamptz [note: 'Set only when completed or failed']
+  alerted_at timestamptz
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (scope, idempotency_key) [unique]
+    (status, lease_expires_at)
+    expires_at
+    (scope, created_at)
+  }
+}
+
+Table termite.record_events {
+  id bigserial [pk]
+  scope varchar(100) [not null]
+  idempotency_key varchar(255) [not null]
+  event termite.event_type [not null]
+  actor varchar [not null]
+  created_at timestamptz [not null, default: `now()`]
+
+  Note: 'Append-only, kept 30 days'
+
+  indexes {
+    (scope, created_at)
+    (scope, idempotency_key)
+    created_at
+  }
+}
+
+// Server tables (schema "public"), only needed by the optional server
+
+Enum expiry_policy {
+  hold
+  retry
+}
+
+Table users {
+  username varchar [pk]
+  hashed_password varchar [not null]
+  full_name varchar [not null]
+  email varchar [not null, unique]
+  created_at timestamptz [not null, default: `now()`]
+}
+
+Table sessions {
+  id uuid [pk]
+  username varchar [not null, ref: > users.username]
+  refresh_token_hash bytea [not null]
+  user_agent varchar [not null]
+  client_ip varchar [not null]
+  is_blocked boolean [not null, default: false]
+  expires_at timestamptz [not null]
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    username
+  }
+}
+
+Table projects {
+  id uuid [pk, note: 'Also used as the record scope']
+  owner varchar [not null, ref: > users.username]
+  name varchar [not null]
+  on_lease_expiry expiry_policy [not null, default: 'hold']
+  lease_seconds int [not null, default: 30]
+  retention_seconds int [not null, default: 86400]
+  alert_email varchar [not null]
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (owner, name) [unique]
+  }
+}
+
+Table api_keys {
+  id uuid [pk]
+  project_id uuid [not null, ref: > projects.id]
+  name varchar [not null]
+  prefix varchar [not null, unique]
+  key_hash bytea [not null]
+  last_used_at timestamptz
+  revoked_at timestamptz
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    project_id
+  }
+}

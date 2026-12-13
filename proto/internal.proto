@@ -1,0 +1,7 @@
+syntax = "proto3";
+
+package termite.internal.v1;
+
+option go_package = "github.com/codercollo/termite/internal/pb;pb";
+
+// TODO: Define node-to-node RPC messages and services.

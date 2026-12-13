@@ -1,0 +1,10 @@
+.env
+app.env
+*.log
+*.db
+data/
+bin/
+dist/
+coverage.out
+*.test
+.DS_Store

@@ -1,0 +1,64 @@
+termite/                     # module: github.com/codercollo/termite
+├── termite.go               # Open, Close, Put, Get, Delete, PutIfAbsent
+├── options.go
+├── errors.go
+├── termite_test.go
+├── client/
+│   ├── client.go
+│   └── client_test.go
+├── internal/
+│   ├── storage/
+│   │   ├── engine.go
+│   │   ├── wal.go
+│   │   ├── memtable.go
+│   │   ├── sstable.go
+│   │   ├── bloom.go
+│   │   ├── manifest.go
+│   │   ├── compaction.go
+│   │   └── engine_test.go
+│   ├── ring/
+│   │   ├── ring.go
+│   │   └── ring_test.go
+│   ├── version/
+│   │   ├── vclock.go
+│   │   └── vclock_test.go
+│   ├── cluster/
+│   │   ├── coordinator.go   # quorum, read repair
+│   │   ├── gossip.go
+│   │   ├── handoff.go
+│   │   ├── rebalance.go
+│   │   └── cluster_test.go
+│   ├── antientropy/
+│   │   ├── merkle.go
+│   │   ├── sync.go
+│   │   └── merkle_test.go
+│   ├── server/
+│   │   ├── server.go
+│   │   ├── rpc_kv.go
+│   │   ├── rpc_internal.go
+│   │   ├── auth.go
+│   │   ├── logger.go
+│   │   └── server_test.go
+│   ├── config/config.go
+│   └── pb/                  # generated
+├── proto/
+│   ├── kv.proto             # public API
+│   └── internal.proto       # node to node
+├── cmd/termite/main.go
+├── test/cluster_test.go     # multi-node failure tests
+├── docs/
+│   ├── spec.md
+│   ├── system-design.md
+│   ├── project-structure.txt
+│   ├── mascot.svg
+│   └── swagger/             # generated
+├── .github/workflows/ci.yml
+├── .gitignore
+├── app.env.example
+├── docker-compose.yaml      # three-node cluster
+├── Dockerfile
+├── Makefile
+├── go.mod
+├── go.sum
+├── LICENSE
+└── README.md

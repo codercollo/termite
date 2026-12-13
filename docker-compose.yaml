@@ -1,0 +1,38 @@
+services:
+  termite-1:
+    build: .
+    container_name: termite-1
+    environment:
+      TERMITE_NODE_ID: node-1
+      TERMITE_LISTEN_ADDR: 0.0.0.0:7000
+    ports:
+      - "7001:7000"
+    volumes:
+      - termite-1-data:/app/data
+
+  termite-2:
+    build: .
+    container_name: termite-2
+    environment:
+      TERMITE_NODE_ID: node-2
+      TERMITE_LISTEN_ADDR: 0.0.0.0:7000
+    ports:
+      - "7002:7000"
+    volumes:
+      - termite-2-data:/app/data
+
+  termite-3:
+    build: .
+    container_name: termite-3
+    environment:
+      TERMITE_NODE_ID: node-3
+      TERMITE_LISTEN_ADDR: 0.0.0.0:7000
+    ports:
+      - "7003:7000"
+    volumes:
+      - termite-3-data:/app/data
+
+volumes:
+  termite-1-data:
+  termite-2-data:
+  termite-3-data:

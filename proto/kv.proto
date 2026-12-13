@@ -1,0 +1,7 @@
+syntax = "proto3";
+
+package termite.v1;
+
+option go_package = "github.com/codercollo/termite/internal/pb;pb";
+
+// TODO: Define the public key-value API.
