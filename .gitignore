@@ -1,10 +1,33 @@
-.env
-app.env
-*.log
-*.db
-data/
+# Binaries and build artifacts
 bin/
 dist/
-coverage.out
+*.exe
+*.dll
+*.so
+*.dylib
 *.test
+*.out
+
+# Data and runtime directories
+data/
+wal/
+sstables/
+*.db
+*.wal
+*.sst
+
+# Environment and secrets
+app.env
+.env
+*.local
+
+# Generated code and docs
+internal/pb/
+docs/swagger/
+
+# IDE and OS files
+.idea/
+.vscode/
+*.swp
 .DS_Store
+Thumbs.db
