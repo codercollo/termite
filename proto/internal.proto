@@ -2,7 +2,7 @@ syntax = "proto3";
 
 package termite.internal.v1;
 
-option go_package = "github.com/codercollo/termite/internal/pb;pb";
+option go_package = "github.com/codercollo/termite/internal/pb/internalpb;internalpb";
 
 message VectorClockEntry {
   string node_id = 1;
