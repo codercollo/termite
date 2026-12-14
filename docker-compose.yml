@@ -1,0 +1,56 @@
+services:
+  termite-1:
+    build: .
+    container_name: termite-1
+    environment:
+      NODE_ID: termite-1
+      HTTP_ADDR: termite-1:8080
+      GRPC_ADDR: :9090
+      DATA_DIR: /var/lib/termite
+      SEEDS: termite-2:8080,termite-3:8080
+      WRITE_QUORUM: "2"
+      READ_QUORUM: "2"
+    ports:
+      - "8081:8080"
+      - "9091:9090"
+    volumes:
+      - termite-1-data:/var/lib/termite
+
+  termite-2:
+    build: .
+    container_name: termite-2
+    environment:
+      NODE_ID: termite-2
+      HTTP_ADDR: termite-2:8080
+      GRPC_ADDR: :9090
+      DATA_DIR: /var/lib/termite
+      SEEDS: termite-1:8080,termite-3:8080
+      WRITE_QUORUM: "2"
+      READ_QUORUM: "2"
+    ports:
+      - "8082:8080"
+      - "9092:9090"
+    volumes:
+      - termite-2-data:/var/lib/termite
+
+  termite-3:
+    build: .
+    container_name: termite-3
+    environment:
+      NODE_ID: termite-3
+      HTTP_ADDR: termite-3:8080
+      GRPC_ADDR: :9090
+      DATA_DIR: /var/lib/termite
+      SEEDS: termite-1:8080,termite-2:8080,
+      WRITE_QUORUM: "2"
+      READ_QUORUM: "2"
+    ports:
+      - "8083:8080"
+      - "9093:9090"
+    volumes:
+      - termite-3-data:/var/lib/termite
+
+volumes:
+  termite-1-data:
+  termite-2-data:
+  termite-3-data:

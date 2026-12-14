@@ -12,7 +12,6 @@ import (
 	"time"
 
 	"github.com/codercollo/termite"
-	"github.com/codercollo/termite/internal/antientropy"
 	"github.com/codercollo/termite/internal/cluster"
 	"github.com/codercollo/termite/internal/config"
 	"github.com/codercollo/termite/internal/ring"
@@ -25,7 +24,6 @@ type clusterBackend struct {
 	localEngine *storage.Engine
 	coord       *cluster.Coordinator
 	gossip      *cluster.Gossip
-	syncMgr     *antientropy.Manager
 	ring        *ring.Ring
 	httpClient  *http.Client
 }
@@ -199,19 +197,15 @@ func (b *clusterBackend) ReplicateGet(ctx context.Context, node ring.Node, key [
 	return out.Records, nil
 }
 
-func parseSeeds(raw string) []ring.Node {
-	if strings.TrimSpace(raw) == "" {
-		return nil
-	}
-	parts := strings.Split(raw, ",")
+func parseSeeds(rawSeeds []string) []ring.Node {
 	var nodes []ring.Node
-	for i, p := range parts {
-		addr := strings.TrimSpace(p)
+	for _, raw := range rawSeeds {
+		addr := strings.TrimSpace(raw)
 		if addr == "" {
 			continue
 		}
 		nodes = append(nodes, ring.Node{
-			ID:   fmt.Sprintf("seed-%d-%s", i+1, addr),
+			ID:   strings.Split(addr, ":")[0],
 			Addr: addr,
 			Zone: "default",
 		})
@@ -242,21 +236,28 @@ func main() {
 	defer func() { _ = eng.Close() }()
 
 	r := ring.New(32)
+	localNode := ring.Node{
+		ID:   cfg.NodeID,
+		Addr: cfg.HTTPAddr,
+		Zone: cfg.Zone,
+	}
+	r.AddNode(localNode)
+
+	seeds := parseSeeds(cfg.Seeds)
+	for _, s := range seeds {
+		r.AddNode(s)
+	}
+
 	backend := &clusterBackend{
 		localEngine: eng,
 		ring:        r,
 		httpClient:  &http.Client{Timeout: 2 * time.Second},
 	}
 
-	seeds := parseSeeds(os.Getenv("TERMITE_SEEDS"))
 	gossipPeriod := 500 * time.Millisecond
 
 	gossip := cluster.NewGossip(cluster.GossipConfig{
-		LocalNode: ring.Node{
-			ID:   cfg.NodeID,
-			Addr: cfg.HTTPAddr,
-			Zone: cfg.Zone,
-		},
+		LocalNode:    localNode,
 		Seeds:        seeds,
 		GossipPeriod: gossipPeriod,
 		DeadAfter:    gossipPeriod * 6,
