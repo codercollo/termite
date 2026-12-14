@@ -6,72 +6,82 @@
 
 <p align="center">A small key-value store for Go. Embed it in your app or run it as a cluster.</p>
 
-> **Status:** in design. The API below is planned and may change.
-
 ## Features
 
-- Embedded store with crash recovery and `PutIfAbsent`
-- Cluster mode with replication and tunable quorum
+- Embedded store with WAL crash recovery, memtables, SSTables, bloom filters, compaction, and `PutIfAbsent`
+- Cluster mode with consistent hashing, zone awareness, gossip membership, vector clocks, tunable quorum, hinted handoff, and Merkle tree anti-entropy
 - Stays available when a replica is down
-- gRPC and REST API
+- HTTP/REST, gRPC, and Go client package (`github.com/codercollo/termite/client`)
 
 ## Install
 
-```sh
-go get github.com/codercollo/termite
-```
+go get [github.com/codercollo/termite](https://github.com/codercollo/termite)
 
-## Usage
+Usage
+Embedded
+Go
 
-### Embedded
-
-```go
 ctx := context.Background()
 
 db, err := termite.Open("./data")
 if err != nil {
-	log.Fatal(err)
+log.Fatal(err)
 }
 defer db.Close()
 
 if err := db.Put(ctx, []byte("user:1"), []byte("Collins")); err != nil {
-	log.Fatal(err)
+log.Fatal(err)
 }
 val, err := db.Get(ctx, []byte("user:1"))
-```
 
-### Cluster
+Cluster
+Bash
 
-```sh
-docker compose up --build   # starts three nodes
-```
+docker compose up --build # starts three nodes
 
-```go
-c, err := client.New("localhost:8080", client.WithAPIKey(key))
+Go
+
+c, err := client.New("http://localhost:8080", client.WithAPIKey(key))
+if err != nil {
+log.Fatal(err)
+}
+
 res, err := c.Get(ctx, "cart:9") // res.Values, res.Context
+if err != nil {
+log.Fatal(err)
+}
 err = c.Put(ctx, "cart:9", merged, client.WithContext(res.Context))
+if err != nil {
+log.Fatal(err)
+}
+
+The cluster is eventually consistent. Concurrent writes are returned as separate values (res.Values) with causal context (res.Context) for you to merge. PutIfAbsent is available in embedded mode only, so do not use a cluster to deduplicate payments.
+Development
+Bash
+
+make build # build all packages and cmd/termite binary
+make test # run unit tests
+make test-race # run tests with the race detector
+make proto # generate gRPC code
+make server # run a single Termite node
+
+Documentation
+
+    Specification
+
+    System design
+
+    Project structure
+
+    Database schema
+
+Contributing
+
+Open an issue before large changes. Run make test-race before sending a pull request.
+License
+
+See LICENSE.
+
 ```
 
-The cluster is eventually consistent. Concurrent writes are returned as separate values for you to merge. `PutIfAbsent` is available in embedded mode only, so do not use a cluster to deduplicate payments.
-
-## Development
-
-```sh
-make test     # unit tests with the race detector
-make proto    # generate gRPC, gateway and Swagger code
-make server   # run a single node
 ```
-
-## Documentation
-
-- [Specification](docs/spec.md)
-- [System design](docs/system-design.md)
-- [Project structure](docs/project-structure.txt)
-
-## Contributing
-
-Open an issue before large changes. Run `make test` before sending a pull request.
-
-## License
-
-See [LICENSE](LICENSE).

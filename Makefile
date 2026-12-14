@@ -1,11 +1,18 @@
 MODULE := github.com/codercollo/termite
+CMD_PKG := ./cmd/termite
+BIN_DIR := bin
 PROTO_DIR := proto
 PB_OUT := internal/pb
 SWAGGER_OUT := docs/swagger
 
-.PHONY: all test test-race bench proto clean
+.PHONY: all build test test-race bench proto server clean
 
-all: proto test-race
+all: build test-race
+
+build:
+	go build ./...
+	mkdir -p $(BIN_DIR)
+	go build -o $(BIN_DIR)/termite $(CMD_PKG)
 
 proto:
 	mkdir -p $(PB_OUT) $(SWAGGER_OUT)
@@ -23,5 +30,8 @@ test-race:
 bench:
 	go test -bench=. -benchmem ./...
 
+server:
+	go run $(CMD_PKG)
+
 clean:
-	rm -rf bin/ dist/ $(PB_OUT)/* $(SWAGGER_OUT)/*
+	rm -rf $(BIN_DIR)/ dist/ $(PB_OUT)/* $(SWAGGER_OUT)/*
