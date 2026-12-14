@@ -203,10 +203,9 @@ func OpenSSTable(id uint64, path string) (*SSTableReader, error) {
 		return nil, err
 	}
 
-	var minKey, maxKey []byte
+	var minKey []byte
 	if len(index) > 0 {
 		minKey = append([]byte(nil), index[0].key...)
-		maxKey = append([]byte(nil), index[len(index)-1].key...)
 	}
 
 	return &SSTableReader{
@@ -214,7 +213,6 @@ func OpenSSTable(id uint64, path string) (*SSTableReader, error) {
 		path:     path,
 		file:     f,
 		minKey:   minKey,
-		maxKey:   maxKey,
 		dataOff:  dataOff,
 		indexOff: indexOff,
 		filter:   bf,

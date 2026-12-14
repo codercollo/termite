@@ -31,7 +31,7 @@ func TestBloomFilter(t *testing.T) {
 			falsePositives++
 		}
 	}
-	require.Less(t, falsePositives, 40) // well within ~1% expectation
+	require.Less(t, falsePositives, 40)
 }
 
 func TestWALRecoveryAndTornTail(t *testing.T) {
@@ -48,7 +48,6 @@ func TestWALRecoveryAndTornTail(t *testing.T) {
 	require.NoError(t, eng.Put(ctx, []byte("k2"), []byte("v2"), 0))
 	require.NoError(t, eng.Close())
 
-	// Append torn garbage bytes to the active WAL file
 	matches, err := filepath.Glob(filepath.Join(dir, "wal-*.log"))
 	require.NoError(t, err)
 	require.Len(t, matches, 1)
@@ -59,7 +58,6 @@ func TestWALRecoveryAndTornTail(t *testing.T) {
 	require.NoError(t, err)
 	require.NoError(t, f.Close())
 
-	// Reopen and verify committed records survive while torn tail is discarded
 	eng2, err := OpenEngine(EngineConfig{Dir: dir})
 	require.NoError(t, err)
 	defer eng2.Close()
@@ -82,7 +80,7 @@ func TestFlushAndCompaction(t *testing.T) {
 
 	eng, err := OpenEngine(EngineConfig{
 		Dir:                dir,
-		MemtableFlushBytes: 256, // trigger frequent flushes
+		MemtableFlushBytes: 128,
 		TombstoneTTL:       time.Second,
 		NowFn:              func() time.Time { return now },
 	})
@@ -98,7 +96,6 @@ func TestFlushAndCompaction(t *testing.T) {
 
 	require.GreaterOrEqual(t, len(eng.SSTablesSnapshot()), 4)
 
-	// Advance clock past tombstone TTL and compact
 	now = now.Add(2 * time.Second)
 	compactor := NewCompactor(eng, 4)
 	ran, err := compactor.Compact()
