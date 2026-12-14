@@ -1,18 +1,19 @@
 # Termite Build Context
 
-- **Current Phase:** Phase 5 — Hash ring and data partitioning
-- **Files Completed:** 38 / 51 (Phase 0: 12, Phase 1: 4, Phase 2: 4, Phase 3: 4, Phase 4: 11, Phase 5: 3)
+- **Current Phase:** Phase 7 — Gossip membership and failure detection
+- **Files Completed:** 46 / 51 (Phase 0: 12, Phase 1: 4, Phase 2: 4, Phase 3: 4, Phase 4: 11, Phase 5: 3, Phase 6: 4, Phase 7: 4)
 - **Last Updated:** 2026-12-14
 
 ## Completed Files
 
-- `internal/ring/ring.go` — Thread-safe consistent hash ring with virtual nodes and rack/zone-aware replica preference lists.
-- `internal/ring/ring_test.go` — Unit tests verifying key distribution uniformity, minimal key movement on node addition, and zone diversity.
-- `internal/cluster/rebalance.go` — Partition rebalancer streaming affected key batches to newly responsible replica nodes.
+- `proto/internal.proto` — Node-to-node replication, gossip membership, and anti-entropy Protobuf definitions.
+- `internal/cluster/gossip.go` — Gossip membership protocol with heartbeat propagation, failure detection, and consistent hash ring updates.
+- `internal/server/rpc_internal.go` — Internal HTTP endpoints for gossip exchange, replica put/get, and anti-entropy range sync.
+- `internal/cluster/cluster_test.go` — Quorum read/write, node failure tolerance, gossip membership, and hinted handoff replay tests.
 
 ## Remaining Files in Current Phase
 
-- None (Phase 5 complete). Next phase: **Phase 6 — Replication, vector clocks, and tunable quorum** (`internal/version/vclock.go`, `internal/version/vclock_test.go`, `internal/cluster/coordinator.go`, `internal/cluster/hinted_handoff.go`, `internal/cluster/quorum_test.go`).
+- None (Phase 7 complete). Next phase: **Phase 8 — Anti-entropy Merkle trees and sync** (`internal/antientropy/merkle.go`, `internal/antientropy/sync.go`, `internal/antientropy/merkle_test.go`).
 
 ## Dependencies & Toolchain
 

@@ -20,6 +20,7 @@ type Server struct {
 	cfg        config.Config
 	logger     zerolog.Logger
 	backend    KVBackend
+	internal   ClusterInternalBackend
 	auth       *Authenticator
 	grpcServer *grpc.Server
 	httpServer *http.Server
@@ -57,6 +58,7 @@ func New(cfg config.Config, backend KVBackend, logger zerolog.Logger) (*Server, 
 
 	mux := http.NewServeMux()
 	s.registerRESTRoutes(mux)
+	s.registerInternalRoutes(mux)
 
 	s.httpServer = &http.Server{
 		Addr:              cfg.HTTPAddr,

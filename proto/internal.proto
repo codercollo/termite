@@ -4,4 +4,83 @@ package termite.internal.v1;
 
 option go_package = "github.com/codercollo/termite/internal/pb;pb";
 
-// TODO: Define node-to-node RPC messages and services.
+message VectorClockEntry {
+  string node_id = 1;
+  uint64 counter = 2;
+}
+
+message VersionedRecord {
+  bytes value = 1;
+  bool tombstone = 2;
+  repeated VectorClockEntry clock = 3;
+  int64 timestamp_unix_nano = 4;
+  int64 expires_at_unix_nano = 5;
+}
+
+message ReplicatePutRequest {
+  bytes key = 1;
+  VersionedRecord record = 2;
+  string from_node_id = 3;
+}
+
+message ReplicatePutResponse {
+  bool ok = 1;
+}
+
+message ReplicateGetRequest {
+  bytes key = 1;
+}
+
+message ReplicateGetResponse {
+  repeated VersionedRecord records = 1;
+}
+
+message MemberState {
+  string node_id = 1;
+  string addr = 2;
+  string zone = 3;
+  uint64 heartbeat = 4;
+  string status = 5;
+  int64 updated_unix_nano = 6;
+}
+
+message GossipRequest {
+  string sender_id = 1;
+  repeated MemberState members = 2;
+}
+
+message GossipResponse {
+  string responder_id = 1;
+  repeated MemberState members = 2;
+}
+
+message MerkleNodeDigest {
+  bytes hash = 1;
+  uint32 level = 2;
+  uint32 index = 3;
+}
+
+message AntiEntropyRequest {
+  string sender_id = 1;
+  bytes range_start = 2;
+  bytes range_end = 3;
+  repeated MerkleNodeDigest digests = 4;
+}
+
+message KeyValueSyncRecord {
+  bytes key = 1;
+  VersionedRecord record = 2;
+}
+
+message AntiEntropyResponse {
+  string responder_id = 1;
+  repeated KeyValueSyncRecord missing_records = 2;
+  repeated KeyValueSyncRecord requested_records = 3;
+}
+
+service InternalClusterService {
+  rpc ReplicatePut(ReplicatePutRequest) returns (ReplicatePutResponse);
+  rpc ReplicateGet(ReplicateGetRequest) returns (ReplicateGetResponse);
+  rpc Gossip(GossipRequest) returns (GossipResponse);
+  rpc SyncAntiEntropy(AntiEntropyRequest) returns (AntiEntropyResponse);
+}
