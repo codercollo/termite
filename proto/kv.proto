@@ -1,7 +1,74 @@
 syntax = "proto3";
 
-package termite.v1;
+package termite.kv.v1;
 
 option go_package = "github.com/codercollo/termite/internal/pb;pb";
 
-// TODO: Define the public key-value API.
+message VectorClockEntry {
+  string node_id = 1;
+  uint64 counter = 2;
+}
+
+message Context {
+  repeated VectorClockEntry entries = 1;
+}
+
+message VersionedValue {
+  bytes value = 1;
+  Context context = 2;
+  int64 timestamp_unix_nano = 3;
+}
+
+message PutRequest {
+  bytes key = 1;
+  bytes value = 2;
+  int64 ttl_ms = 3;
+  Context context = 4;
+}
+
+message PutResponse {
+  Context context = 1;
+}
+
+message GetRequest {
+  bytes key = 1;
+}
+
+message GetResponse {
+  repeated VersionedValue values = 1;
+  Context context = 2;
+}
+
+message DeleteRequest {
+  bytes key = 1;
+  Context context = 2;
+}
+
+message DeleteResponse {
+  Context context = 1;
+}
+
+message NodeInfo {
+  string node_id = 1;
+  string addr = 2;
+  string zone = 3;
+  string state = 4;
+  uint64 heartbeat = 5;
+}
+
+message ClusterStatusRequest {}
+
+message ClusterStatusResponse {
+  string node_id = 1;
+  int32 replica_factor = 2;
+  int32 write_quorum = 3;
+  int32 read_quorum = 4;
+  repeated NodeInfo nodes = 5;
+}
+
+service KVService {
+  rpc Put(PutRequest) returns (PutResponse);
+  rpc Get(GetRequest) returns (GetResponse);
+  rpc Delete(DeleteRequest) returns (DeleteResponse);
+  rpc ClusterStatus(ClusterStatusRequest) returns (ClusterStatusResponse);
+}
